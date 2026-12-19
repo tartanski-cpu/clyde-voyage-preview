@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,"><title>Clyde voyage · Private preview</title>
+<style>
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 50% 25%,#20475b,#071927 78%);color:#fff7e8;margin:0;font:16px/1.5 system-ui,sans-serif}
+main{height:100dvh;display:grid;place-content:center;text-align:center;padding:24px}
+svg{margin:0 auto 14px;stroke:#e6c27e;width:95px}
+h1{font:normal clamp(38px,6vw,65px) Georgia,serif;margin:14px 0}
+small{font-size:11px;letter-spacing:3px;color:#edcd8c}
+p{margin:8px auto;color:#d9e7ea;max-width:390px}
+button{color:#102a38;background:#f3d396;font:inherit;padding:12px 24px;border:0;border-radius:6px;cursor:pointer;margin:12px auto}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+</style></head>
+<body><main><svg viewBox="0 0 106 54" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M4 35h97l-9 10H15zM12 30h77v5M22 30v-7h53v7M23 23v-6h13v6M25 17V2m0 1 11 3-11 3M43 23V10h7v13m8 0V10h7v13m17 0V9M5 50q8-4 16 0t16 0t16 0t16 0t16 0t16 0"/></svg>
+<small>PRIVATE PREVIEW</small><h1>Clyde voyage</h1>
+<p role="status">Open the complete invitation link to play.</p>
+<noscript>Enable JavaScript to play this 3D demo.</noscript>
+<button hidden onclick="location.reload()">Try again</button></main>
+<script type="module">
+const status=document.querySelector('p'),retry=document.querySelector('button')
+const files={"preview":"73d8926a6cbadd8f525bdb9f5808.bin","lounge.mp4":"4597f46d6726c974da596a66fc1c.bin","lounge.webm":"ed214b9ae7c28de9e86c63e9ce36.bin","dining.mp4":"15d17413f3f2af81b25b09ab035b.bin","dining.webm":"29627b661ab6d88f79b9786e7e89.bin","firth.mp4":"01895ef38b639015a92c287e2cd3.bin","firth.webm":"0ddecf0e5379fac9d9be8d9a6a27.bin"}
+let key
+async function openFile(id,signal){
+ const res=await fetch(files[id],{signal,credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!res.ok)throw Error('Network error')
+ const bytes=new Uint8Array(await res.arrayBuffer())
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode(id)},key,bytes.subarray(12))
+}
+async function load(){
+ if(!location.hash)return
+ if(!/^#[a-zA-Z0-9_-]{43}$/.test(location.hash)){status.textContent='The invitation link looks incomplete. Open the full link you received.';return}
+ if(!crypto.subtle||!window.DecompressionStream){status.textContent='Please open the link in a recent Chrome, Edge, Firefox or Safari browser.';return}
+ status.textContent='Preparing your voyage…'
+ const raw=atob(location.hash.slice(1).replaceAll('-','+').replaceAll('_','/'))
+ key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+ const bytes=await openFile('preview')
+ const markup=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ window.reviewFilm=async (name,ext,signal)=>new Blob([await openFile(name+'.'+ext,signal)],{type:'video/'+ext})
+ const frame=document.createElement('iframe')
+ frame.title='TS Queen Mary · Sail Through History';frame.allow='fullscreen; autoplay'
+ frame.srcdoc=markup;document.body.appendChild(frame)
+ for(let n=0;n<600;n++){
+  const start=frame.contentDocument?.getElementById('begin')
+  if(start&&!start.disabled){frame.style.visibility='visible';document.querySelector('main').remove();frame.contentWindow.focus();return}
+  if(start?.textContent.includes('WebGL'))break
+  await new Promise(resolve=>setTimeout(resolve,100))
+ }
+ status.textContent='The 3D view could not start. Enable hardware acceleration or try another browser with WebGL 2.'
+ retry.hidden=false
+}
+window.onhashchange=()=>location.reload()
+load().catch(e=>{status.textContent=e.name==='OperationError'?'This invitation did not unlock the demo. Check the full link.':'The preview could not load. Check your connection and try again.';retry.hidden=false})
+</script></body></html>
