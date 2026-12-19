@@ -20,7 +20,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden}
 <button hidden onclick="location.reload()">Try again</button></main>
 <script type="module">
 const status=document.querySelector('p'),retry=document.querySelector('button')
-const files={"preview":"73d8926a6cbadd8f525bdb9f5808.bin","lounge.mp4":"4597f46d6726c974da596a66fc1c.bin","lounge.webm":"ed214b9ae7c28de9e86c63e9ce36.bin","dining.mp4":"15d17413f3f2af81b25b09ab035b.bin","dining.webm":"29627b661ab6d88f79b9786e7e89.bin","firth.mp4":"01895ef38b639015a92c287e2cd3.bin","firth.webm":"0ddecf0e5379fac9d9be8d9a6a27.bin"}
+const files={"preview":"1b138709c5b9ec1c62b0e60b42c8.bin","lounge.mp4":"4597f46d6726c974da596a66fc1c.bin","lounge.webm":"ed214b9ae7c28de9e86c63e9ce36.bin","dining.mp4":"15d17413f3f2af81b25b09ab035b.bin","dining.webm":"29627b661ab6d88f79b9786e7e89.bin","firth.mp4":"01895ef38b639015a92c287e2cd3.bin","firth.webm":"0ddecf0e5379fac9d9be8d9a6a27.bin"}
 let key
 async function openFile(id,signal){
  const res=await fetch(files[id],{signal,credentials:'omit',referrerPolicy:'no-referrer'})
